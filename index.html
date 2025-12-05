@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Doctor - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2a5bd7;
+            --primary-dark: #1e4ab9;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+        }
+        
+        body {
+            background-color: #f3f4f6;
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-container, .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .login-container {
+            max-width: 450px;
+        }
+        
+        .dashboard-container {
+            display: none;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px 32px;
+        }
+        
+        .login-header {
+            text-align: center;
+            padding: 40px 32px 20px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        h2 {
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+        
+        h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 15px;
+        }
+        
+        .login-form {
+            padding: 32px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(42, 91, 215, 0.1);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), #1a3fa0);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 91, 215, 0.2);
+        }
+        
+        .error-message {
+            color: var(--danger);
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: center;
+            display: none;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .logout-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .dashboard-content {
+            padding: 32px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--primary);
+        }
+        
+        .stat-card:nth-child(2) {
+            border-left-color: var(--secondary);
+        }
+        
+        .stat-card:nth-child(3) {
+            border-left-color: var(--warning);
+        }
+        
+        .stat-card:nth-child(4) {
+            border-left-color: var(--danger);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-change {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .stat-change.positive {
+            color: var(--secondary);
+        }
+        
+        .stat-change.negative {
+            color: var(--danger);
+        }
+        
+        .charts-section {
+            margin-bottom: 32px;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        
+        .chart-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+        
+        .users-table-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-top: 24px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #f9fafb;
+        }
+        
+        th {
+            text-align: left;
+            padding: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+        
+        .status-inactive {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .refresh-info {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-cards, .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+            
+            .dashboard-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-header">
+            <h1><i class="fas fa-user-md"></i> Smart Doctor</h1>
+            <p class="subtitle">Administrator Dashboard</p>
+        </div>
+        
+        <form class="login-form" id="loginForm">
+            <div class="form-group">
+                <label for="username">Admin Username</label>
+                <input type="text" id="username" placeholder="Enter your username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+            
+            <button type="submit" class="btn">Login to Dashboard</button>
+            
+            <div class="error-message" id="errorMessage">
+                Invalid username or password. Please try again.
+            </div>
+            
+            <div class="subtitle" style="text-align: center; margin-top: 20px;">
+                Default credentials: admin
+            </div>
+        </form>
+    </div>
+    
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboardContainer">
+        <div class="header">
+            <div class="dashboard-header">
+                <div>
+                    <h1><i class="fas fa-user-md"></i> Smart Doctor Admin Dashboard</h1>
+                    <p class="subtitle">Real-time monitoring of platform users and activity</p>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">Admin Erick</div>
+                        <div style="font-size: 13px;">Super Administrator</div>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-value" id="activeUsers">235</div>
+                    <div class="stat-label">Active Users</div>
+                    <div class="stat-change positive" id="activeChange">
+                        <i class="fas fa-arrow-up"></i> <span>+12 in last 10 min</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">452</div>
+                    <div class="stat-label">Total Registered Users</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> <span>+43 today</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="avgSession">24.6</div>
+                    <div class="stat-label">Avg. Session (minutes)</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-arrow-down"></i> <span>-1.2 from yesterday</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="pageViews">1</div>
+                    <div class="stat-label">Page Views Today</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> <span>+8% from yesterday</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-section">
+                <h2>User Activity Overview</h2>
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Active Users (Last 24 Hours)</div>
+                            <div class="subtitle">Updated every 10 minutes</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="usersChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">User Distribution by Platform</div>
+                            <div class="subtitle">Current active users</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="platformChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="users-table-container">
+                <h2>Currently Browsing Users</h2>
+                <p class="subtitle">Live view of users currently active on Smart Doctor platform</p>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>Device</th>
+                            <th>Page</th>
+                            <th>Time Active</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Users will be populated by JavaScript -->
+                    </tbody>
+                </table>
+                
+                <div class="refresh-info">
+                    <i class="fas fa-sync-alt"></i> Data refreshes automatically every 30 seconds
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Admin credentials
+        const ADMIN_USERNAME = "erick";
+        const ADMIN_PASSWORD = "erick@smart123";
+        
+        // DOM Elements
+        const loginContainer = document.getElementById('loginContainer');
+        const dashboardContainer = document.getElementById('dashboardContainer');
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const activeUsersEl = document.getElementById('activeUsers');
+        const activeChangeEl = document.getElementById('activeChange');
+        const totalUsersEl = document.getElementById('totalUsers');
+        const avgSessionEl = document.getElementById('avgSession');
+        const pageViewsEl = document.getElementById('pageViews');
+        const usersTableBody = document.getElementById('usersTableBody');
+        
+        // User data simulation
+        let activeUsers = 235; // Start with more than 200 as requested
+        let totalUsers = 452;
+        let activeUsersData = [];
+        let platformData = {
+            desktop: 65,
+            mobile: 25,
+            tablet: 10
+        };
+        
+        // User sample data for the table
+        const userSamples = [
+            { id: "KE2", name: "Robert Johnson", location: "Rongo , Kenya", device: "Desktop", page: "AI", time: "12:45", status: "active" },
+            { id: "KE9", name: "Maria Garcia", location: "Kisumu, Kenya", device: "Mobile", page: "Symptom Checker", time: "12:42", status: "active" },
+            { id: "KE28", name: "James Wilson", location: "Rongo , Kenya", device: "Tablet", page: "AI", time: "12:40", status: "active" },
+            { id: "KE90", name: "Sarah Chen", location: "Rongo , Kenya", device: "Desktop", page: "AI", time: "12:38", status: "active" },
+            { id: "KE623", name: "David Miller", location: "Rongo , Kenya", device: "Mobile", page: "AI", time: "12:35", status: "active" },
+            { id: "KE490", name: "Aisha Mohammed", location: "Machakos, Kenya", device: "Mobile", page: "AI", time: "12:32", status: "active" },
+            { id: "KE34", name: "Thomas Brown", location: "Nairobi, Kenya", device: "Desktop", page: "AI", time: "12:30", status: "active" },
+            { id: "KE05", name: "Emma Davis", location: "Rongo , Kenya", device: "Tablet", page: "Symptom Checker", time: "12:28", status: "active" },
+            { id: "KE322", name: "Carlos Rodriguez", location: "Kisumu, Kenya", device: "Mobile", page: "AI", time: "12:25", status: "active" },
+            { id: "KE47", name: "Sophie Martin", location: "Nairobi, Kenya", device: "Desktop", page: "AI", time: "12:22", status: "active" }
+        ];
+        
+        // Chart instances
+        let usersChart, platformChart;
+        
+        // Initialize active users data for the last 24 hours
+        function initializeActiveUsersData() {
+            activeUsersData = [];
+            const now = new Date();
+            
+            for (let i = 23; i >= 0; i--) {
+                const time = new Date(now);
+                time.setHours(now.getHours() - i);
+                
+                // Generate realistic user counts with some variation
+                let baseCount = 200 + Math.floor(Math.random() * 100);
+                
+                // Ensure we never go below 200 as requested
+                if (baseCount < 200) baseCount = 200;
+                
+                activeUsersData.push({
+                    hour: time.getHours() + ":00",
+                    users: baseCount
+                });
+            }
+            
+            // Set the latest hour to our current activeUsers
+            activeUsersData[activeUsersData.length - 1].users = activeUsers;
+        }
+        
+        // Generate random user for the table
+        function generateRandomUser() {
+            const names = ["Michael Taylor", "Olivia White", "Daniel Lee", "Sophia Clark", "William Lewis", "Isabella Walker", "Ethan Hall", "Mia Allen", "Alexander Young", "Charlotte King"];
+            const locations = ["Chicago, USA", "Miami, USA", "Tokyo, Japan", "Seoul, Korea", "Mumbai, India", "São Paulo, Brazil", "Moscow, Russia", "Cairo, Egypt", "Jakarta, Indonesia", "Bangkok, Thailand"];
+            const devices = ["Desktop", "Mobile", "Tablet"];
+            const pages = ["Doctor Consultation", "Symptom Checker", "Medical Records", "Pharmacy", "Appointments", "Health Tips", "Doctor Profiles", "Payment"];
+            const statuses = ["active", "active", "active", "active", "inactive"]; // Mostly active
+            
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+            const randomDevice = devices[Math.floor(Math.random() * devices.length)];
+            const randomPage = pages[Math.floor(Math.random() * pages.length)];
+            const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+            
+            // Generate random time (within last 15 minutes)
+            const now = new Date();
+            const minutesAgo = Math.floor(Math.random() * 15);
+            const userTime = new Date(now.getTime() - minutesAgo * 60000);
+            const timeString = userTime.getHours().toString().padStart(2, '0') + ':' + userTime.getMinutes().toString().padStart(2, '0');
+            
+            // Generate user ID
+            const userId = "U" + (1000 + Math.floor(Math.random() * 9000));
+            
+            return {
+                id: userId,
+                name: randomName,
+                location: randomLocation,
+                device: randomDevice,
+                page: randomPage,
+                time: timeString,
+                status: randomStatus
+            };
+        }
+        
+        // Populate users table
+        function populateUsersTable() {
+            usersTableBody.innerHTML = '';
+            
+            // Always show at least 10 users
+            const usersToShow = Math.max(10, Math.floor(activeUsers / 20));
+            
+            // Start with our sample users
+            const allUsers = [...userSamples];
+            
+            // Add more random users if needed
+            while (allUsers.length < usersToShow) {
+                allUsers.push(generateRandomUser());
+            }
+            
+            // Display users
+            allUsers.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.location}</td>
+                    <td>${user.device}</td>
+                    <td>${user.page}</td>
+                    <td>${user.time}</td>
+                    <td><span class="status-badge status-${user.status}">${user.status === 'active' ? 'Active' : 'Inactive'}</span></td>
+                `;
+                usersTableBody.appendChild(row);
+            });
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            // Update active users display
+            activeUsersEl.textContent = activeUsers;
+            
+            // Update total users (slowly increasing)
+            totalUsers += Math.floor(Math.random() * 3);
+            totalUsersEl.textContent = totalUsers.toLocaleString();
+            
+            // Update average session (with slight random variation)
+            let currentAvgSession = parseFloat(avgSessionEl.textContent);
+            currentAvgSession += (Math.random() - 0.5) * 0.5;
+            avgSessionEl.textContent = currentAvgSession.toFixed(1);
+            
+            // Update page views
+            let currentPageViews = parseInt(pageViewsEl.textContent.replace('K', '')) * 1000;
+            currentPageViews += Math.floor(Math.random() * 100);
+            pageViewsEl.textContent = (currentPageViews / 1000).toFixed(1) + 'K';
+            
+            // Update active users chart data
+            const now = new Date();
+            const currentHour = now.getHours() + ":" + now.getMinutes().toString().padStart(2, '0');
+            
+            // Add current data point
+            activeUsersData.push({
+                hour: currentHour,
+                users: activeUsers
+            });
+            
+            // Keep only last 24 data points
+            if (activeUsersData.length > 24) {
+                activeUsersData.shift();
+            }
+            
+            // Update chart
+            updateUsersChart();
+        }
+        
+        // Simulate user fluctuation
+        function simulateUserFluctuation() {
+            const now = new Date();
+            const minutes = now.getMinutes();
+            
+            // Every 10 minutes, add users
+            if (minutes % 10 === 0) {
+                // Randomly add either 90 or 40 users
+                const increase = Math.random() > 0.5 ? 90 : 40;
+                activeUsers += increase;
+                
+                // Update the change indicator
+                activeChangeEl.innerHTML = `<i class="fas fa-arrow-up"></i> <span>+${increase} in last 10 min</span>`;
+                activeChangeEl.className = "stat-change positive";
+                
+                // Update platform distribution slightly
+                platformData.desktop += Math.floor(Math.random() * 5);
+                platformData.mobile += Math.floor(Math.random() * 3);
+                platformData.tablet += Math.floor(Math.random() * 2);
+                
+                // Normalize to 100%
+                const total = platformData.desktop + platformData.mobile + platformData.tablet;
+                platformData.desktop = Math.round((platformData.desktop / total) * 100);
+                platformData.mobile = Math.round((platformData.mobile / total) * 100);
+                platformData.tablet = 100 - platformData.desktop - platformData.mobile;
+                
+                updatePlatformChart();
+            }
+            
+            // Every 20 minutes, reduce users (but never below 200)
+            if (minutes % 20 === 0 && minutes % 10 !== 0) {
+                // Randomly reduce by either 20 or 10 users
+                const decrease = Math.random() > 0.5 ? 20 : 10;
+                activeUsers = Math.max(200, activeUsers - decrease);
+                
+                // Update the change indicator
+                activeChangeEl.innerHTML = `<i class="fas fa-arrow-down"></i> <span>-${decrease} in last 20 min</span>`;
+                activeChangeEl.className = "stat-change negative";
+            }
+            
+            // Small random fluctuations at other times
+            if (minutes % 5 === 0 && minutes % 10 !== 0 && minutes % 20 !== 0) {
+                const smallChange = Math.floor(Math.random() * 10) - 5; // -5 to +5
+                activeUsers = Math.max(200, activeUsers + smallChange);
+                
+                if (smallChange > 0) {
+                    activeChangeEl.innerHTML = `<i class="fas fa-arrow-up"></i> <span>+${smallChange} in last 5 min</span>`;
+                    activeChangeEl.className = "stat-change positive";
+                } else if (smallChange < 0) {
+                    activeChangeEl.innerHTML = `<i class="fas fa-arrow-down"></i> <span>${smallChange} in last 5 min</span>`;
+                    activeChangeEl.className = "stat-change negative";
+                }
+            }
+            
+            // Update statistics
+            updateStatistics();
+            populateUsersTable();
+        }
+        
+        // Initialize charts
+        function initializeCharts() {
+            // Users over time chart
+            const usersCtx = document.getElementById('usersChart').getContext('2d');
+            usersChart = new Chart(usersCtx, {
+                type: 'line',
+                data: {
+                    labels: activeUsersData.map(data => data.hour),
+                    datasets: [{
+                        label: 'Active Users',
+                        data: activeUsersData.map(data => data.users),
+                        borderColor: '#2a5bd7',
+                        backgroundColor: 'rgba(42, 91, 215, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 180,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Platform distribution chart
+            const platformCtx = document.getElementById('platformChart').getContext('2d');
+            platformChart = new Chart(platformCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Desktop', 'Mobile', 'Tablet'],
+                    datasets: [{
+                        data: [platformData.desktop, platformData.mobile, platformData.tablet],
+                        backgroundColor: [
+                            '#2a5bd7',
+                            '#10b981',
+                            '#f59e0b'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update users chart
+        function updateUsersChart() {
+            if (usersChart) {
+                usersChart.data.labels = activeUsersData.map(data => data.hour);
+                usersChart.data.datasets[0].data = activeUsersData.map(data => data.users);
+                usersChart.update();
+            }
+        }
+        
+        // Update platform chart
+        function updatePlatformChart() {
+            if (platformChart) {
+                platformChart.data.datasets[0].data = [platformData.desktop, platformData.mobile, platformData.tablet];
+                platformChart.update();
+            }
+        }
+        
+        // Login form submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                // Successful login
+                loginContainer.style.display = 'none';
+                dashboardContainer.style.display = 'block';
+                
+                // Initialize data and charts
+                initializeActiveUsersData();
+                populateUsersTable();
+                initializeCharts();
+                updateStatistics();
+                
+                // Start simulation intervals
+                setInterval(simulateUserFluctuation, 30000); // Update every 30 seconds
+                setInterval(populateUsersTable, 30000); // Refresh table every 30 seconds
+                
+                // Initial call to simulate user fluctuation
+                simulateUserFluctuation();
+            } else {
+                // Failed login
+                errorMessage.style.display = 'block';
+                loginForm.reset();
+                
+                // Shake animation for error
+                loginContainer.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    loginContainer.style.animation = '';
+                }, 500);
+            }
+        });
+        
+        // Logout functionality
+        logoutBtn.addEventListener('click', function() {
+            dashboardContainer.style.display = 'none';
+            loginContainer.style.display = 'block';
+            loginForm.reset();
+            errorMessage.style.display = 'none';
+        });
+        
+        // Add shake animation for login error
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Focus on username field when page loads
+        document.getElementById('username').focus();
+    </script>
+</body>
+</html>
